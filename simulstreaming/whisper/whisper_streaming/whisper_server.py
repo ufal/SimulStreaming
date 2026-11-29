@@ -59,6 +59,9 @@ class ServerProcessor:
         # - the first two words are:
         #    - beg and end timestamp of the text segment, as estimated by Whisper model. The timestamps are not accurate, but they're useful anyway
         # - the next words: segment transcript
+        if self.out_txt and iteration_output and not iteration_output.get("text"):
+            return
+
         if iteration_output:
             if self.out_txt:
                 message = "%1.0f %1.0f %s" % (iteration_output['start'] * 1000, iteration_output['end'] * 1000, iteration_output['text'])
