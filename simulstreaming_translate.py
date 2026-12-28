@@ -283,6 +283,8 @@ class SimulLLM:
             self.last_unconfirmed = unconfirmed
             if confirmed:
                 confirmed_out += self.specific_space + confirmed
+                # the next pass must continue after the newly confirmed text, not repeat it
+                forced_tgt += self.specific_space + confirmed
             print("CONFIRMED NOW:",confirmed,file=sys.stderr)
             yield ("INCOMPLETE", confirmed_out, unconfirmed)
 
