@@ -1,0 +1,8 @@
+# dependency from WhisperStreaming:
+librosa
+
+# for using Silero VAD with WhisperStreaming, torchaudio is needed
+torchaudio
+
+# Canary:
+nemo_toolkit[asr]

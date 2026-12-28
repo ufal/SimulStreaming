@@ -12,6 +12,11 @@ logger = logging.getLogger(__name__)
 
 def simulwhisper_args(parser):
     group = parser.add_argument_group('Whisper arguments')
+    group.add_argument('--lan', '--language', type=str, default="en", 
+                        help="Source language code, e.g. en, de, cs, or auto for automatic language detection from speech.")
+    group.add_argument('--task', type=str, default='transcribe', 
+                        choices=["transcribe","translate"],
+                        help="Transcribe or translate.")
     group.add_argument('--model_path', type=str, default='./large-v3.pt', 
                         help='The file path to the Whisper .pt model. If not present on the filesystem, the model is downloaded automatically.')
     group.add_argument("--beams","-b", type=int, default=1, help="Number of beams for beam search decoding. If 1, GreedyDecoder is used.")
@@ -51,6 +56,9 @@ def simulwhisper_args(parser):
 
 def simul_asr_factory(args):
     logger.setLevel(args.log_level)
+    if args.task == "translate" and args.model_path.endswith(".en.pt"):
+        logger.error(f"The model {args.model_path} is English only. Translation is not available. Terminating.")
+        sys.exit(1)
     decoder = args.decoder
     if args.beams > 1:
         if decoder == "greedy":
