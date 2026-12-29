@@ -46,12 +46,12 @@ SimulStreaming has three components:
 
 Whisper and Canary have the same [simulation modes, output format and server](docs/speech-input-output.md).
 
-Each component can be installed and used independently of the others, e.g. on different machines. Install each of them into its own virtual environment, because they may need different versions of the same packages:
+Install only the components that you need, e.g. each on a different machine, or all of them together. LLM translation needs the output of Whisper or Canary as its input.
 
 ```
-python3 -m venv venv-whisper && venv-whisper/bin/pip install -r requirements_whisper.txt
-python3 -m venv venv-canary && venv-canary/bin/pip install -r requirements_canary.txt
-python3 -m venv venv-translate && venv-translate/bin/pip install -r requirements_translate.txt
+pip install -r requirements_whisper.txt
+pip install -r requirements_canary.txt
+pip install -r requirements_translate.txt
 ```
 
 Whisper and Canary need PyTorch older than 2.16. PyTorch 2.16 removed `torch.jit.load`, which is needed for the `--vac` option (Silero VAD) and for Canary (NeMo).
@@ -62,16 +62,16 @@ Examples, with a 16kHz mono wav file:
 
 ```
 # Whisper: transcribe English
-venv-whisper/bin/python simulstreaming_whisper.py audio.wav --src-lang en --comp_unaware --vac > output.jsonl
+python3 simulstreaming_whisper.py audio.wav --src-lang en --comp_unaware --vac > output.jsonl
 
 # or Canary: transcribe English
-venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_unaware --vac > output.jsonl
+python3 simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_unaware --vac > output.jsonl
 
 # Canary: translate English speech directly to German
-venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang de --comp_unaware --vac > output-de.jsonl
+python3 simulstreaming_canary.py audio.wav --src-lang en --tgt-lang de --comp_unaware --vac > output-de.jsonl
 
 # LLM: translate the Whisper or Canary transcript to German. First, download and convert the model, see docs/translation.md
-venv-translate/bin/python simulstreaming_translate.py --src-lang en --tgt-lang de --comp_unaware --input-jsonl output.jsonl > output-llm.jsonl
+python3 simulstreaming_translate.py --src-lang en --tgt-lang de --comp_unaware --input-jsonl output.jsonl > output-llm.jsonl
 ```
 
 There are also servers for real-time processing from microphone: `simulstreaming_whisper_server.py`, `simulstreaming_canary_server.py` and `simulstreaming_translate_server.py`.
