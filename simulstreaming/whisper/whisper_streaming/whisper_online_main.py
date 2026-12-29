@@ -36,12 +36,6 @@ def processor_args(parser):
                         help='Minimum audio chunk size in seconds. It waits up to this time to do processing. If the processing takes shorter '
                         'time, it waits, otherwise it processes the whole segment that was received by this time.')
 
-    group.add_argument('--lan', '--language', type=str, default="en", 
-                        help="Source language code, e.g. en, de, cs, or auto for automatic language detection from speech.")
-    group.add_argument('--task', type=str, default='transcribe', 
-                        choices=["transcribe","translate"],
-                        help="Transcribe or translate.")
-
     group.add_argument('--vac', action="store_true", default=False, 
                         help='Use VAC = voice activity controller. Recommended. Requires torch.')
     group.add_argument('--vac-chunk-size', type=float, default=0.04, 
@@ -71,12 +65,6 @@ def asr_factory(args, factory=None):
         from .vac_online_processor import VACOnlineASRProcessor
         online = VACOnlineASRProcessor(args.min_chunk_size, online)
 
-    if args.task == "translate":
-        if args.model_path.endswith(".en.pt"):
-            logger.error(f"The model {args.model_path} is English only. Translation is not available. Terminating.")
-            sys.exit(1)
-        asr.set_translate_task()
-
     return asr, online
 
 def set_logging(args,logger):
@@ -91,7 +79,7 @@ def set_logging(args,logger):
 
 def simulation_args(parser):
     simulation_group = parser.add_argument_group("Arguments for simulation from file")
-    simulation_group.add_argument('audio_path', type=str, help="Filename of 16kHz mono channel wav, on which live streaming is simulated.")
+    simulation_group.add_argument('audio_path', type=str, help="Audio file (e.g. wav, mp3, flac), on which live streaming is simulated.")
     simulation_group.add_argument('--start_at', type=float, default=0.0, help='Start processing audio at this time.')
     # TODO: offline mode is not implemented in SimulStreaming yet
 #    simulation_group.add_argument('--offline', action="store_true", default=False, help='Offline mode.')
@@ -153,7 +141,8 @@ def main_simulation_from_file(factory, add_args=None):
         if now is None:
             now = time.time() - start
 
-        if iteration_output:
+        # with --vac, there are also outputs without text, only with is_final
+        if iteration_output and 'text' in iteration_output:
             start_ts = iteration_output['start']
             end_ts = iteration_output['end']
             text = iteration_output['text']

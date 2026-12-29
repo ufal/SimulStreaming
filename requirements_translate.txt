@@ -2,3 +2,6 @@ ctranslate2
 transformers
 sentencepiece
 jinja2
+
+# CTranslate2 needs libcublas.so.12 for GPU, but new PyTorch installs only version 13. See docs/translation.md
+nvidia-cublas-cu12; sys_platform == "linux"
