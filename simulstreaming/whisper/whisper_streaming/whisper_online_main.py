@@ -141,7 +141,8 @@ def main_simulation_from_file(factory, add_args=None):
         if now is None:
             now = time.time() - start
 
-        if iteration_output:
+        # with --vac, there are also outputs without text, only with is_final
+        if iteration_output and 'text' in iteration_output:
             start_ts = iteration_output['start']
             end_ts = iteration_output['end']
             text = iteration_output['text']
