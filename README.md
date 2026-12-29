@@ -62,11 +62,11 @@ Examples, with a 16kHz mono wav file:
 # Whisper: transcribe English
 venv-whisper/bin/python simulstreaming_whisper.py audio.wav --src-lang en --comp_unaware --vac > output.jsonl
 
-# or Canary: transcribe English. NeMo prints its logs to stdout, grep removes them
-venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_unaware --vac | grep '^{' > output.jsonl
+# or Canary: transcribe English
+venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_unaware --vac > output.jsonl
 
 # Canary: translate English speech directly to German
-venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang de --comp_unaware --vac | grep '^{' > output-de.jsonl
+venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang de --comp_unaware --vac > output-de.jsonl
 
 # LLM: translate the Whisper or Canary transcript to German. First, download and convert the model, see docs/translation.md
 venv-translate/bin/python simulstreaming_translate.py --src-lang en --tgt-lang de --comp_unaware --input-jsonl output.jsonl > output-llm.jsonl

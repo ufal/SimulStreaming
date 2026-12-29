@@ -14,6 +14,9 @@ import numpy as np
 import torch
 
 
+# NeMo logs to stdout by default, but there is our output. It must be set before NeMo is imported.
+os.environ["NEMO_REDIRECT_LOGS_TO_STDERR"] = "1"
+
 from nemo.collections.asr.models import ASRModel
 from nemo.collections.asr.models.aed_multitask_models import parse_multitask_prompt
 from nemo.collections.asr.parts.submodules.multitask_decoding import MultiTaskDecodingConfig
