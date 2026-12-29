@@ -3,7 +3,7 @@
 SimulStreaming is a tool for simultaneous (aka streaming) processing of speech-to-text and LLM translation models. 
 
 ✨ Key features:
-- 🌐 Multilingual: 99 Whisper source languages → 35 EuroLLM target languages.
+- 🌐 Multilingual: 99 Whisper or 25 Canary source languages → 35 EuroLLM target languages.
 - 📝 Translation + ASR.
 - ⚡ Real-time and faster than ever: ~5-times faster than our previous release called WhisperStreaming, thanks to efficient simultaneous policy.
 - 🧩 Flexible prompting & context: Supports in-domain terminology and retrieval augmented generation (RAG).
@@ -11,12 +11,13 @@ SimulStreaming is a tool for simultaneous (aka streaming) processing of speech-t
 - 🔧 Simple & robust: Clean middleware design – server with mic input or file simulation.
 - 💻 Feasible hardware: Optimized for 1–2 GPUs (Whisper large-v3 1.5B + EuroLLM 9B), but possible with smaller distilled models.
 - 🚀🔬 For production and research: designed to process **authentic long-form speech**. 
-- 🏆 State of the art 2025: the best-performing in IWSLT 2025 Simultaneous Speech Translation Shared Task.
+- 🏆 State of the art: 
+  - IWSLT 2026: [A Pocket Offline Model for Simultaneous Speech Translation as CUNI Submission to IWSLT 2026](https://aclanthology.org/2026.iwslt-1.22/) (Sharipov Ortega & Macháček, 2026). Canary with only 1B parameters has high translation quality, outperforming similarly sized baselines in both low- and high-latency regimes.
+  - IWSLT 2025: the best-performing system in the Simultaneous Speech Translation Shared Task, with Whisper and EuroLLM.
 
 SimulStreaming supports:
-- **direct speech-to-text** using Whisper for translation from 99 into English, or for transcription in these languages.
-- **direct speech-to-text** using Canary for transcription in 25 European languages, and for translation between them and English.
-- **cascade** of Whisper speech-to-text + EuroLLM text-to-text translation, for 35 target languages.
+- **direct speech-to-text** using Whisper, for transcription in 99 languages and translation from them into English, or Canary, for transcription in 25 European languages and translation between them and English.
+- **cascade** of Whisper or Canary speech-to-text + EuroLLM text-to-text translation, for 35 target languages.
 
 This diagram shows 4 example language directions that were used in IWSLT 2025. In fact, there are many more:
 
@@ -28,6 +29,7 @@ More info:
 - [Background](#background) section
 - Paper that describes SimulStreaming: [Simultaneous Translation with Offline Speech and LLM Models in CUNI Submission to IWSLT 2025](https://aclanthology.org/2025.iwslt-1.41/) (Macháček & Polák, IWSLT 2025)
 - [BibTeX citation in ACL Anthology](https://aclanthology.org/2025.iwslt-1.41/)
+- Paper that describes Canary in SimulStreaming: [A Pocket Offline Model for Simultaneous Speech Translation as CUNI Submission to IWSLT 2026](https://aclanthology.org/2026.iwslt-1.22/) (Sharipov Ortega & Macháček, IWSLT 2026)
 - [Poster from IWSLT 2025](https://ufallab.ms.mff.cuni.cz/~machacek/iwslt25/SimulStreaming_poster_IWSLT25-1.pdf).
 - Brief description at [ELITR.eu/iwslt25](https://elitr.eu/iwslt25/), including how to ask for a self-service online demo.
 
