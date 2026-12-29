@@ -1,77 +1,80 @@
-# SimulStreaming Canary with Alignatt
+# Canary speech-to-text
 
-SimulStreaming is a tool for simultaneous (aka streaming) processing of speech-to-text and LLM translation models. 
+Canary transcribes 25 European languages, and translates between them and English. It uses the model [canary-1b-v2](https://huggingface.co/nvidia/canary-1b-v2) with the AlignAtt simultaneous policy.
 
-## How to use SimulStreaming Canary
-
-### 1. Canary speech-to-text
-
-#### Installation
+## Installation
 
 ```bash
-pip install -r requirements_canary.txt
+pip install -r requirements_canary.txt "torch<2.16"
 ```
 **Lighter installation**
 
 For slightly lighter installation, remove `torchaudio`. Then you can not use the Silero VAD controller (`--vac` option).
 
-#### Usage: Real-time simulation from audio file
+## Usage: Real-time simulation from audio file
 
 ```
 $ python3 simulstreaming_canary.py -h
-usage: simulstreaming_canary.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--src-lang LANG] [--tgt-lang LANG] [--task {transcribe,translate}] [--vac] [--vac-chunk-size VAC_CHUNK_SIZE]
-                                 [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [--logdir LOGDIR] [--out-txt] [--model_path MODEL_PATH] [--beams BEAMS] [--decoder DECODER]
-                                 [--audio_max_len AUDIO_MAX_LEN] [--audio_min_len AUDIO_MIN_LEN] [--frame_threshold FRAME_THRESHOLD]
-                                 [--start_at START_AT] [--comp_unaware]
-                                 audio_path
+usage: simulstreaming_canary.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--vac] [--vac-chunk-size VAC_CHUNK_SIZE]
+                                [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [--logdir LOGDIR] [--out-txt] [--model_path MODEL_PATH]
+                                [--beams BEAMS] [--decoder {beam,greedy}] [--audio_max_len AUDIO_MAX_LEN]
+                                [--max_context_len MAX_CONTEXT_LEN] [--frame_threshold FRAME_THRESHOLD]
+                                [--strip_incomplete_words]
+                                [--src-lang {bg,cs,da,de,el,en,es,et,fi,fr,hr,hu,it,lt,lv,mt,nl,pl,pt,ro,ru,sk,sl,sv,uk}]
+                                [--tgt-lang {bg,cs,da,de,el,en,es,et,fi,fr,hr,hu,it,lt,lv,mt,nl,pl,pt,ro,ru,sk,sl,sv,uk}]
+                                [--task {transcribe,translate}] [--decoder_context] [--start_at START_AT] [--comp_unaware]
+                                audio_path
 
 options:
   -h, --help            show this help message and exit
   -l {DEBUG,INFO,WARNING,ERROR,CRITICAL}, --log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}
                         Set the log level
+  --logdir LOGDIR       Directory to save audio segments and generated texts for debugging.
   --out-txt             Output formatted as not as jsonl but simple space-separated text: beg, end, text
 
 WhisperStreaming processor arguments (shared for simulation from file and for the server):
   --min-chunk-size MIN_CHUNK_SIZE
-                        Minimum audio chunk size in seconds. It waits up to this time to do processing. If the processing takes shorter time, it waits, otherwise it processes the whole
-                        segment that was received by this time.
-                        Source language code, e.g. en, de, cs, or auto for automatic language detection from speech.
+                        Minimum audio chunk size in seconds. It waits up to this time to do processing. If the processing takes
+                        shorter time, it waits, otherwise it processes the whole segment that was received by this time.
   --vac                 Use VAC = voice activity controller. Recommended. Requires torch.
   --vac-chunk-size VAC_CHUNK_SIZE
                         VAC sample size in seconds.
 
-Canary arguments:
+Canary-v2 arguments:
   --model_path MODEL_PATH
-                        The file path to the Canary .nemo model. If not present on the filesystem, the model is downloaded automatically.
+                        The file path to the Canary .nemo model. If not present on the filesystem, the model is downloaded
+                        automatically. Does not download twice
   --beams BEAMS, -b BEAMS
-                        Number of beams for beam search decoding. If 1, GreedyDecoder is used.
-  --decoder DECODER     Override automatic selection of beam or greedy decoder. If beams > 1 and greedy: invalid.
-  --src-lang LANG       Source language. Aliases: --src-lan, --src-language, --source-lang, --source-lan, --source-language.
-  --tgt-lang LANG       Target language. Same as source for transcription. Aliases: --tgt-lan, --tgt-language, --target-lang, --target-lan, --target-language.
-                        Canary is trained to translate from and to English. Other pairs are zero-shot, with a warning.
-  --task {transcribe,translate}
-                        Transcribe or translate. By default, it is translate if the source and target languages differ, otherwise transcribe.
-                        canary-1b-v2 follows only the languages, not the task. There is a warning if they do not match.
+                        Number of beams for beam search decoding. If 1, greedy is used.
+  --decoder {beam,greedy}
+                        Override automatic selection of beam or greedy decoder. If beams > 1 and greedy: invalid.
 
 Audio buffer:
   --audio_max_len AUDIO_MAX_LEN
                         Max length of the audio buffer, in seconds.
-  --audio_min_len AUDIO_MIN_LEN
-                        Skip processing if the audio buffer is shorter than this length, in seconds. Useful when the --min-chunk-size is small.
+  --max_context_len MAX_CONTEXT_LEN
+                        Max context length in tokens for the decoder
 
 AlignAtt argument:
   --frame_threshold FRAME_THRESHOLD
-                        Threshold for the attention-guided decoding. The AlignAtt policy will decode only until this number of frames from the end of audio. In frames: one frame is 0.02
-                        seconds for large-v3 model.
+                        Threshold for the attention-guided decoding. The AlignAtt policy will decode only until this number of
+                        encoder frames from the end of audio. In frames: in one second of 16kHz input there is ceil(16000 /
+                        16000*0.01 / 8) = 13 frames.
   --strip_incomplete_words
-                        If set, trailing incomplete words are stripped
-                        from the AlignAtt output before emission.
+                        If set, trailing incomplete words are stripped from the AlignAtt output before emission.
 
 Prompt and context:
-  --max_context_tokens MAX_CONTEXT_TOKENS
-                        Max context tokens for the model. Default is 0.
-  --decoder_context
-                        A flag whether to use decoder context. Experiments showed it to be problematic.
+  --src-lang {bg,cs,da,de,el,en,es,et,fi,fr,hr,hu,it,lt,lv,mt,nl,pl,pt,ro,ru,sk,sl,sv,uk}
+                        Source language of the input. Aliases: --src-lan, --src-language, --source-lang, --source-lan, --source-
+                        language.
+  --tgt-lang {bg,cs,da,de,el,en,es,et,fi,fr,hr,hu,it,lt,lv,mt,nl,pl,pt,ro,ru,sk,sl,sv,uk}
+                        Target language of the output. Aliases: --tgt-lan, --tgt-language, --target-lang, --target-lan,
+                        --target-language.
+  --task {transcribe,translate}
+                        Transcribe or translate. By default, it is translate if the source and target languages differ,
+                        otherwise transcribe. canary-1b-v2 follows only the languages, not the task.
+  --decoder_context     If set, outputs from the previous hypothesis outside of the current audio_history are transferred to the
+                        <decodercontext>
 
 Arguments for simulation from file:
   audio_path            Filename of 16kHz mono channel wav, on which live streaming is simulated.
@@ -85,130 +88,24 @@ Arguments for simulation from file:
 python3 simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_unaware --vac
 ```
 
-**Simulation modes:**
+The simulation modes and the output format are described in [speech-input-output.md](speech-input-output.md).
 
-- default mode, no special option: real-time simulation from file, computationally aware. The chunk size is `MIN_CHUNK_SIZE` or larger, if more audio arrived during last update computation.
-
-- `--comp_unaware` option: computationally unaware simulation. It means that the timer that counts the emission times "stops" when the model is computing. The chunk size is always `MIN_CHUNK_SIZE`. The latency is caused only by the model being unable to confirm the output, e.g. because of language ambiguity etc., and not because of slow hardware or suboptimal implementation. We implement this feature for finding the lower bound for latency.
-
-- `--start_at START_AT`: Start processing audio at this time. The first update receives the whole audio by `START_AT`. It is useful for debugging, e.g. when we observe a bug in a specific time in audio file, and want to reproduce it quickly, without long waiting.
-
-- offline mode, to process whole audio with maximum quality, is not available yet. Instead, try large `--min-chunk-size` and `--frame-threshold`.
-
-
-**Output format:**
-
-1) Default JSONL
-
-Default stdout is jsonl. The command incrementally processes incoming audio chunks. After each chunk, there can be either:
-- no output
-- a line with partial text output, like
-
-```
-{"start": 0.332, "end": 0.832, "text": " And so,", "tokens": [400, 370, 11], "words": [{"start": 0.332, "end": 0.332, "text": " And", "tokens": [400]}, {"start": 0.532, "end": 0.532, "text": " so", "tokens": [370]}, {"start": 0.832, "end": 0.832, "text": ",", "tokens": [11]}], "is_final": false, "emission_time": 2.246028423309326}
-```
-
-- a line indicating end of voiced segment without any text update: 
-
-```
-{"is_final": true, "emission_time": 3.060192108154297}
-```
-
-Explanation of json fields:
-
-```
-{
-  # start and end timestamps, in seconds, of a segment of the source audio where this partial output was detected by Whisper model. 
-  # Warning: it may be inaccurate but good enough for some applications.
-  "start": 0,  
-  "end": 0.68,  
-
-
-  # the partial text output produced in this update
-  "text": " And so",  # the partial text output produced by this update
-  "tokens": [  # list of token ids of text, used by Whisper tokenizer
-    400,
-    370
-  ],
-
-  # text segmented for more detailed word-level view
-  "words": [  
-    {
-      "start": 0,  
-      "end": 0,
-      "text": " And",
-      "tokens": [  
-        400
-      ]
-    },
-    {
-      "start": 0.68,
-      "end": 0.68,
-      "text": " so",
-      "tokens": [
-        370
-      ]
-    }
-  ],
-
-
-  # a flag indicating end of voice at the end of segment in the original audio
-  # this is used only with --vac option (Voice Activity Controller)
-  "is_final": false,
-
-  # simulation time, in seconds, when this line of output was produced
-  # - in computational aware simulation: real time from the beginning of process  
-  # - in computatational unaware simulation: length of incoming audio
-  "emission_time": 1.9224984645843506
-}
-```
-
-2. Simple text, with `--out-txt` option:
-
-For back dependency, and for better eye-readable output for debugging, there is option for this format:
-
-```
-2246.5429 332 832  And so,
-3468.0274 1032 1712  my fellow Americans
-4637.6612 2172 3272 , ask
-```
-
-On each line, there are 3 space-delimited columns: 
-- 1. emission time, in milliseconds
-- 2.-3. start and end timestamps, in milliseconds
-
-After these three columns, there is one space, and then the text. Notice that the text may start with a space, as the first line " And so,", or may not, as the 3rd line ", ask".
-
-End of voice or word-level segments are not indicated in this format.
-
-### Usage: Server -- real-time from mic 
+## Usage: Server -- real-time from mic 
 
 The entry point `simulstreaming_canary_server.py` has the same model options as `simulstreaming_canary.py`, plus:
 - `--host` and `--port` of the TCP connection, 
-- `--warmup-file`: the warmup audio file is decoded by the Whisper backend after the model is loaded because without that, processing of the very first input chunk may take longer.
+- `--warmup-file`: the warmup audio file is decoded by the model after the model is loaded because without that, processing of the very first input chunk may take longer.
 
 See the help message (`-h` option).
 
-Only computationally aware simulation is available with server. The option `--out-txt` produces only 2 timestamps columns, the beginning and end timestamps in the input audio. Emission time is not available.
-
-**Linux** client example:
-
-```
-arecord -f S16_LE -c1 -r 16000 -t raw -D default | nc localhost 43001
-```
-
-- `arecord` sends realtime audio from a sound device (e.g. mic), in raw audio format -- 16000 sampling rate, mono channel, S16_LE -- signed 16-bit integer low endian. (Or other operating systems, use another alternative)
-
-- nc is netcat with server's host and port
-
-**Windows/Mac**: `ffmpeg` may substitute `arecord`. Or use the solutions proposed in Whisper-Streaming pull requests [#111](https://github.com/ufal/whisper_streaming/pull/111) and [#123](https://github.com/ufal/whisper_streaming/pull/123).
+The usage from microphone and the server output are described in [speech-input-output.md](speech-input-output.md#server).
 
 
-### Usage: Docker simulstream
+## Usage: Docker simulstream
 
 As a part of IWSLT campaign, a [simulstream](https://github.com/hlt-mt/simulstream) processor was also implemented and packaged into an [image](https://hub.docker.com/r/azizortega/canary-alignatt). 
 
-#### Run the server
+### Run the server
 
 Parameters are set via environment variables at runtime.
 
@@ -219,7 +116,7 @@ docker run --rm --gpus=all -p 8080:8080 \
   canary-alignatt
 ```
 
-#### Running inference
+### Running inference
 
 Once the container is up, run inference:
 

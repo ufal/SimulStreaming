@@ -15,6 +15,7 @@ SimulStreaming is a tool for simultaneous (aka streaming) processing of speech-t
 
 SimulStreaming supports:
 - **direct speech-to-text** using Whisper for translation from 99 into English, or for transcription in these languages.
+- **direct speech-to-text** using Canary for transcription in 25 European languages, and for translation between them and English.
 - **cascade** of Whisper speech-to-text + EuroLLM text-to-text translation, for 35 target languages.
 
 This diagram shows 4 example language directions that were used in IWSLT 2025. In fact, there are many more:
@@ -33,20 +34,45 @@ More info:
 
 ## How to use SimulStreaming
 
-SimulStreaming has two components: 
+SimulStreaming has three components:
 
-- 1. Whisper speech-to-text -- in `simulstreaming/whisper`
-- 2. LLM text-to-text translation  -- in `simulstreaming/translate`
+| Component | What it does | Entry point | Documentation |
+|---|---|---|---|
+| **Whisper** | speech-to-text: transcription in 99 languages, translation into English | `simulstreaming_whisper.py` | [docs/whisper.md](docs/whisper.md) |
+| **Canary** | speech-to-text: transcription in 25 European languages, translation from and to English | `simulstreaming_canary.py` | [docs/canary.md](docs/canary.md) |
+| **LLM translation** | text-to-text translation with EuroLLM, of the Whisper or Canary output | `simulstreaming_translate.py` | [docs/translation.md](docs/translation.md) |
 
-Any of these components can be installed and used independently on the other, e.g. in two HW environments, but 2. expects source from 1. 
+Whisper and Canary have the same [simulation modes, output format and server](docs/speech-input-output.md).
 
-The only code used by both components are `simulstreaming/utils`. There are server utils that don't need to be installed. 
+Each component can be installed and used independently of the others, e.g. on different machines. Install each of them into its own virtual environment, because they may need different versions of the same packages:
 
-See the documentation of each component:
+```
+python3 -m venv venv-whisper && venv-whisper/bin/pip install -r requirements_whisper.txt "torch<2.16"
+python3 -m venv venv-canary && venv-canary/bin/pip install -r requirements_canary.txt "torch<2.16"
+python3 -m venv venv-translate && venv-translate/bin/pip install -r requirements_translate.txt
+```
 
-- [Whisper speech-to-text](docs/whisper.md)
-- [Canary speech-to-text](docs/canary.md)
-- [Translate with LLM](docs/translation.md)
+PyTorch 2.16 removed `torch.jit.load`, which is needed for the `--vac` option (Silero VAD) and for Canary (NeMo).
+
+When `--vac` is used for the first time, PyTorch asks whether to trust the `snakers4/silero-vad` repository. Answer `y`. Run it once without redirecting the output to a file, otherwise you do not see the question.
+
+Examples, with a 16kHz mono wav file:
+
+```
+# Whisper: transcribe English
+venv-whisper/bin/python simulstreaming_whisper.py audio.wav --src-lang en --comp_unaware --vac > output.jsonl
+
+# or Canary: transcribe English. NeMo prints its logs to stdout, grep removes them
+venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_unaware --vac | grep '^{' > output.jsonl
+
+# Canary: translate English speech directly to German
+venv-canary/bin/python simulstreaming_canary.py audio.wav --src-lang en --tgt-lang de --comp_unaware --vac | grep '^{' > output-de.jsonl
+
+# LLM: translate the Whisper or Canary transcript to German. First, download and convert the model, see docs/translation.md
+venv-translate/bin/python simulstreaming_translate.py --src-lang en --tgt-lang de --comp_unaware --input-jsonl output.jsonl > output-llm.jsonl
+```
+
+There are also servers for real-time processing from microphone: `simulstreaming_whisper_server.py`, `simulstreaming_canary_server.py` and `simulstreaming_translate_server.py`.
 
 ## Background
 
@@ -82,7 +108,7 @@ The name SimulStreaming also aims to be understandable and used by two communiti
 
 **ELITR**:
 
-SimulStreaming is one of follow up projects of [ELITR](https://elitr.eu) (European Live Translator, 2019-2022). It is designed as one of the tools in a complex distributed pipeline for long-form monologue speech transcription and translation between many languages (ref. to papers: [1](https://aclanthology.org/2020.iwltp-1.7/),[2](https://aclanthology.org/2021.mtsummit-asltrw.3/),[3](https://aclanthology.org/2021.eacl-demos.32/)). The other tools usable in such pipelines, as well as in other projects, are e.g. [Pipeliner](https://github.com/ELITR/pipeliner), [MT-wrapper](https://github.com/ELITR/mt-wrapper/), a front-end web application [online-text-flow](https://github.com/ELITR/online-text-flow), or a tool for [ASR latency evaluation](github.com/ufal/asr_latency).
+SimulStreaming is one of follow up projects of [ELITR](https://elitr.eu) (European Live Translator, 2019-2022). It is designed as one of the tools in a complex distributed pipeline for long-form monologue speech transcription and translation between many languages (ref. to papers: [1](https://aclanthology.org/2020.iwltp-1.7/),[2](https://aclanthology.org/2021.mtsummit-asltrw.3/),[3](https://aclanthology.org/2021.eacl-demos.32/)). The other tools usable in such pipelines, as well as in other projects, are e.g. [Pipeliner](https://github.com/ELITR/pipeliner), [MT-wrapper](https://github.com/ELITR/mt-wrapper/), a front-end web application [online-text-flow](https://github.com/ELITR/online-text-flow), or a tool for [ASR latency evaluation](https://github.com/ufal/asr_latency).
 
 ## 📣 Feedback Welcome!
 

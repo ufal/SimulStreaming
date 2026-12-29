@@ -1,15 +1,15 @@
-### 1. Whisper speech-to-text
+# Whisper speech-to-text
 
-#### Installation
+## Installation
 
 ```bash
-pip install -r requirements_whisper.txt
+pip install -r requirements_whisper.txt "torch<2.16"
 ```
 **Lighter installation**
 
 For slightly lighter installation, remove `torchaudio`. Then you can not use the Silero VAD controller (`--vac` option).
 
-#### Dependencies
+## Dependencies
 
 **SW:**
 
@@ -22,15 +22,18 @@ The comments in `requirements_whisper.txt` document the origin of SW dependencie
 
 Recommended HW is GPU with at least 10G VRAM, to run the best-performing Whisper model large-v3 with 1.5B parameters. The code works also on CPU but would be too slow for real-time.
 
-#### Usage: Real-time simulation from audio file
+## Usage: Real-time simulation from audio file
 
 
 ```
 $ python3 simulstreaming_whisper.py -h
-usage: simulstreaming_whisper.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--lan LAN] [--task {transcribe,translate}] [--vac] [--vac-chunk-size VAC_CHUNK_SIZE]
-                                 [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [--logdir LOGDIR] [--out-txt] [--model_path MODEL_PATH] [--beams BEAMS] [--decoder DECODER]
-                                 [--audio_max_len AUDIO_MAX_LEN] [--audio_min_len AUDIO_MIN_LEN] [--frame_threshold FRAME_THRESHOLD] [--cif_ckpt_path CIF_CKPT_PATH]
-                                 [--never_fire | --no-never_fire] [--init_prompt INIT_PROMPT] [--static_init_prompt STATIC_INIT_PROMPT] [--max_context_tokens MAX_CONTEXT_TOKENS]
+usage: simulstreaming_whisper.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--vac] [--vac-chunk-size VAC_CHUNK_SIZE]
+                                 [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [--logdir LOGDIR] [--out-txt] [--src-lang LAN]
+                                 [--task {transcribe,translate}] [--model_path MODEL_PATH] [--beams BEAMS] [--decoder DECODER]
+                                 [--audio_max_len AUDIO_MAX_LEN] [--audio_min_len AUDIO_MIN_LEN]
+                                 [--frame_threshold FRAME_THRESHOLD] [--cif_ckpt_path CIF_CKPT_PATH]
+                                 [--never_fire | --no-never_fire] [--init_prompt INIT_PROMPT]
+                                 [--static_init_prompt STATIC_INIT_PROMPT] [--max_context_tokens MAX_CONTEXT_TOKENS]
                                  [--start_at START_AT] [--comp_unaware]
                                  audio_path
 
@@ -43,19 +46,20 @@ options:
 
 WhisperStreaming processor arguments (shared for simulation from file and for the server):
   --min-chunk-size MIN_CHUNK_SIZE
-                        Minimum audio chunk size in seconds. It waits up to this time to do processing. If the processing takes shorter time, it waits, otherwise it processes the whole
-                        segment that was received by this time.
-  --lan LAN, --language LAN
-                        Source language code, e.g. en, de, cs, or auto for automatic language detection from speech.
-  --task {transcribe,translate}
-                        Transcribe or translate.
+                        Minimum audio chunk size in seconds. It waits up to this time to do processing. If the processing takes
+                        shorter time, it waits, otherwise it processes the whole segment that was received by this time.
   --vac                 Use VAC = voice activity controller. Recommended. Requires torch.
   --vac-chunk-size VAC_CHUNK_SIZE
                         VAC sample size in seconds.
 
 Whisper arguments:
+  --src-lang LAN        Source language code, e.g. en, de, cs, or auto for automatic language detection from speech. Aliases:
+                        --src-lan, --src-language, --source-lang, --source-lan, --source-language, --lan, --language.
+  --task {transcribe,translate}
+                        Transcribe or translate.
   --model_path MODEL_PATH
-                        The file path to the Whisper .pt model. If not present on the filesystem, the model is downloaded automatically.
+                        The file path to the Whisper .pt model. If not present on the filesystem, the model is downloaded
+                        automatically.
   --beams BEAMS, -b BEAMS
                         Number of beams for beam search decoding. If 1, GreedyDecoder is used.
   --decoder DECODER     Override automatic selection of beam or greedy decoder. If beams > 1 and greedy: invalid.
@@ -64,21 +68,25 @@ Audio buffer:
   --audio_max_len AUDIO_MAX_LEN
                         Max length of the audio buffer, in seconds.
   --audio_min_len AUDIO_MIN_LEN
-                        Skip processing if the audio buffer is shorter than this length, in seconds. Useful when the --min-chunk-size is small.
+                        Skip processing if the audio buffer is shorter than this length, in seconds. Useful when the --min-
+                        chunk-size is small.
 
 AlignAtt argument:
   --frame_threshold FRAME_THRESHOLD
-                        Threshold for the attention-guided decoding. The AlignAtt policy will decode only until this number of frames from the end of audio. In frames: one frame is 0.02
-                        seconds for large-v3 model.
+                        Threshold for the attention-guided decoding. The AlignAtt policy will decode only until this number of
+                        frames from the end of audio. In frames: one frame is 0.02 seconds for large-v3 model.
 
 Truncation of the last decoded word (from Simul-Whisper):
   --cif_ckpt_path CIF_CKPT_PATH
-                        The file path to the Simul-Whisper's CIF model checkpoint that detects whether there isend of word at the end of the chunk. If not, the last decoded space-
-                        separated word is truncated because it is often wrong -- transcribing a word in the middle.The CIF model adapted for the Whisper model version should be used. Find
-                        the models in https://github.com/backspacetg/simul_whisper/tree/main/cif_models . Note that there is no model for large-v3.
+                        The file path to the Simul-Whisper's CIF model checkpoint that detects whether there isend of word at
+                        the end of the chunk. If not, the last decoded space-separated word is truncated because it is often
+                        wrong -- transcribing a word in the middle.The CIF model adapted for the Whisper model version should be
+                        used. Find the models in https://github.com/backspacetg/simul_whisper/tree/main/cif_models . Note that
+                        there is no model for large-v3.
   --never_fire, --no-never_fire
-                        Override the CIF model. If True, the last word is NEVER truncated, no matter what the CIF model detects. . If False: if CIF model path is set, the last word is
-                        SOMETIMES truncated, depending on the CIF detection. Otherwise, if the CIF model path is not set, the last word is ALWAYS trimmed. (default: False)
+                        Override the CIF model. If True, the last word is NEVER truncated, no matter what the CIF model detects.
+                        . If False: if CIF model path is set, the last word is SOMETIMES truncated, depending on the CIF
+                        detection. Otherwise, if the CIF model path is not set, the last word is ALWAYS trimmed.
 
 Prompt and context:
   --init_prompt INIT_PROMPT
@@ -97,104 +105,10 @@ Arguments for simulation from file:
 **Example:**
 
 ```
-python3 simulstreaming_whisper.py audio.wav --language en --task transcribe --comp_unaware --vac
+python3 simulstreaming_whisper.py audio.wav --src-lang en --task transcribe --comp_unaware --vac
 ```
 
-**Simulation modes:**
-
-- default mode, no special option: real-time simulation from file, computationally aware. The chunk size is `MIN_CHUNK_SIZE` or larger, if more audio arrived during last update computation.
-
-- `--comp_unaware` option: computationally unaware simulation. It means that the timer that counts the emission times "stops" when the model is computing. The chunk size is always `MIN_CHUNK_SIZE`. The latency is caused only by the model being unable to confirm the output, e.g. because of language ambiguity etc., and not because of slow hardware or suboptimal implementation. We implement this feature for finding the lower bound for latency.
-
-- `--start_at START_AT`: Start processing audio at this time. The first update receives the whole audio by `START_AT`. It is useful for debugging, e.g. when we observe a bug in a specific time in audio file, and want to reproduce it quickly, without long waiting.
-
-- offline mode, to process whole audio with maximum quality, is not available yet. Instead, try large `--min-chunk-size` and `--frame-threshold`.
-
-
-**Output format:**
-
-1) Default JSONL
-
-Default stdout is jsonl. The command incrementally processes incoming audio chunks. After each chunk, there can be either:
-- no output
-- a line with partial text output, like
-
-```
-{"start": 0.332, "end": 0.832, "text": " And so,", "tokens": [400, 370, 11], "words": [{"start": 0.332, "end": 0.332, "text": " And", "tokens": [400]}, {"start": 0.532, "end": 0.532, "text": " so", "tokens": [370]}, {"start": 0.832, "end": 0.832, "text": ",", "tokens": [11]}], "is_final": false, "emission_time": 2.246028423309326}
-```
-
-- a line indicating end of voiced segment without any text update: 
-
-```
-{"is_final": true, "emission_time": 3.060192108154297}
-```
-
-Explanation of json fields:
-
-```
-{
-  # start and end timestamps, in seconds, of a segment of the source audio where this partial output was detected by Whisper model. 
-  # Warning: it may be inaccurate but good enough for some applications.
-  "start": 0,  
-  "end": 0.68,  
-
-
-  # the partial text output produced in this update
-  "text": " And so",  # the partial text output produced by this update
-  "tokens": [  # list of token ids of text, used by Whisper tokenizer
-    400,
-    370
-  ],
-
-  # text segmented for more detailed word-level view
-  "words": [  
-    {
-      "start": 0,  
-      "end": 0,
-      "text": " And",
-      "tokens": [  
-        400
-      ]
-    },
-    {
-      "start": 0.68,
-      "end": 0.68,
-      "text": " so",
-      "tokens": [
-        370
-      ]
-    }
-  ],
-
-
-  # a flag indicating end of voice at the end of segment in the original audio
-  # this is used only with --vac option (Voice Activity Controller)
-  "is_final": false,
-
-  # simulation time, in seconds, when this line of output was produced
-  # - in computational aware simulation: real time from the beginning of process  
-  # - in computatational unaware simulation: length of incoming audio
-  "emission_time": 1.9224984645843506
-}
-```
-
-2. Simple text, with `--out-txt` option:
-
-For back dependency, and for better eye-readable output for debugging, there is option for this format:
-
-```
-2246.5429 332 832  And so,
-3468.0274 1032 1712  my fellow Americans
-4637.6612 2172 3272 , ask
-```
-
-On each line, there are 3 space-delimited columns: 
-- 1. emission time, in milliseconds
-- 2.-3. start and end timestamps, in milliseconds
-
-After these three columns, there is one space, and then the text. Notice that the text may start with a space, as the first line " And so,", or may not, as the 3rd line ", ask".
-
-End of voice or word-level segments are not indicated in this format.
+The simulation modes and the output format are described in [speech-input-output.md](speech-input-output.md).
 
 **Debug: Logdir**
 
@@ -242,7 +156,7 @@ HYPOTHESIS:	 not.
 Note that the very first segment and hypothesis `seg_00002/iter_00001_hypothesis.txt` is from "warm-up" processing. Before beginning of each compuatationally aware simulation, the first 1 second is processed by model so that the following updates are faster.
 
 
-### Usage: Server -- real-time from mic 
+## Usage: Server -- real-time from mic 
 
 The entry point `simulstreaming_whisper_server.py` has the same model options as `simulstreaming_whisper.py`, plus:
 - `--host` and `--port` of the TCP connection, 
@@ -250,23 +164,8 @@ The entry point `simulstreaming_whisper_server.py` has the same model options as
 
 See the help message (`-h` option).
 
-Only computationally aware simulation is available with server. The option `--out-txt` produces only 2 timestamps columns, the beginning and end timestamps in the input audio. Emission time is not available.
+The usage from microphone and the server output are described in [speech-input-output.md](speech-input-output.md#server).
 
-**Linux** client example:
-
-```
-arecord -f S16_LE -c1 -r 16000 -t raw -D default | nc localhost 43001
-```
-
-- `arecord` sends realtime audio from a sound device (e.g. mic), in raw audio format -- 16000 sampling rate, mono channel, S16_LE -- signed 16-bit integer low endian. (Or other operating systems, use another alternative)
-
-- nc is netcat with server's host and port
-
-**Windows/Mac**: `ffmpeg` may substitute `arecord`. Or use the solutions proposed in Whisper-Streaming pull requests [#111](https://github.com/ufal/whisper_streaming/pull/111) and [#123](https://github.com/ufal/whisper_streaming/pull/123).
-
-
-### Usage: As a module
+## Usage: As a module
 
 Analogically to using [WhisperStreaming as a module](https://github.com/ufal/whisper_streaming?tab=readme-ov-file#as-a-module).
-
-

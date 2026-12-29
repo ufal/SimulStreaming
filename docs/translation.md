@@ -1,6 +1,6 @@
-## 2. Translate with LLM
+# Translate with LLM
 
-### Installation
+## Installation
 
 First, install SW dependencies:
 
@@ -30,32 +30,43 @@ ct2-transformers-converter --model EuroLLM-9B-Instruct/ --output_dir ct2_EuroLLM
 
 Then use the dirs in the following parameters: `--model-dir ct2_EuroLLM-9B-Instruct --tokenizer-dir EuroLLM-9B-Instruct` .
 
-### Usage: Real-time simulation from jsonl file
+## Usage: Real-time simulation from jsonl file
 
 ```
 $ python3 simulstreaming_translate.py -h
-usage: simulstreaming_translate.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--min-len MIN_LEN] [--src-lan {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh,zh-sim,zh-tr}]
-                                   [--tgt-lan {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh,zh-sim,zh-tr}] [--sys_prompt SYS_PROMPT] [--init_prompt_src INIT_PROMPT_SRC]
-                                   [--init_prompt_tgt INIT_PROMPT_TGT] [--len-threshold LEN_THRESHOLD] [--language-specific-len-threshold] [--max-context-length MAX_CONTEXT_LENGTH] [--buffer_trimming {segments,sentences}]
-                                   [--model-dir MODEL_DIR] [--tokenizer-dir TOKENIZER_DIR] [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [--input-jsonl INPUT_JSONL] [--comp_unaware]
+usage: simulstreaming_translate.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--min-len MIN_LEN]
+                                   [--src-lang {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh-sim,zh-tr}]
+                                   [--tgt-lang {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh-sim,zh-tr}]
+                                   [--sys_prompt SYS_PROMPT] [--init_prompt_src INIT_PROMPT_SRC]
+                                   [--init_prompt_tgt INIT_PROMPT_TGT] [--len-threshold LEN_THRESHOLD]
+                                   [--language-specific-len-threshold] [--max-context-length MAX_CONTEXT_LENGTH]
+                                   [--buffer_trimming {segments,sentences}] [--model-dir MODEL_DIR]
+                                   [--tokenizer-dir TOKENIZER_DIR] [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}]
+                                   [--input-jsonl INPUT_JSONL] [--comp_unaware]
 
 options:
   -h, --help            show this help message and exit
   --min-chunk-size MIN_CHUNK_SIZE
-                        Minimum number of space-delimited words to process in each LocalAgreement update. The more, the higher quality, but slower.
+                        Minimum number of space-delimited words to process in each LocalAgreement update. The more, the higher
+                        quality, but slower.
   --min-len MIN_LEN     Minimum number of space-delimited words at the beginning.
-  --src-lan {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh,zh-sim,zh-tr}, --src-language {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh,zh-sim,zh-tr}
-                        Source language code.
-  --tgt-lan {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh,zh-sim,zh-tr}, --tgt-language {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh,zh-sim,zh-tr}
-                        Target language code.
+  --src-lang {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh-sim,zh-tr}
+                        Source language code. Aliases: --src-lan, --src-language, --source-lang, --source-lan, --source-
+                        language.
+  --tgt-lang {ar,bg,ca,cs,da,de,el,en,es,et,fi,fr,ga,gl,hi,hr,hu,it,ja,ko,lt,lv,mt,nl,no,pl,pt,ro,ru,sk,sl,sv,tr,uk,zh-sim,zh-tr}
+                        Target language code. Aliases: --tgt-lan, --tgt-language, --target-lang, --target-lan, --target-
+                        language.
   --sys_prompt SYS_PROMPT
                         System prompt. If None, default one is used, depending on the language.
   --init_prompt_src INIT_PROMPT_SRC
-                        Init translation with source text. It should be a complete sentence in the source language. It can be context specific for the given input. Default is
+                        Init translation with source text. It should be a complete sentence in the source language. It can be
+                        context specific for the given input. Default is
   --init_prompt_tgt INIT_PROMPT_TGT
-                        Init translation with this target. It should be example translation of init_prompt_src. There is default init message, depending on the language.
+                        Init translation with this target. It should be example translation of init_prompt_src. There is default
+                        init message, depending on the language.
   --len-threshold LEN_THRESHOLD
-                        Ratio of the length of the source and generated target, in number of sentencepiece tokens. It should reflect the target language and. If not set, no len-threshold is used.
+                        Ratio of the length of the source and generated target, in number of sentencepiece tokens. It should
+                        reflect the target language and. If not set, no len-threshold is used.
   --language-specific-len-threshold
                         Use language-specific length threshold, e.g. 1.3 for German.
   --max-context-length MAX_CONTEXT_LENGTH
@@ -77,11 +88,13 @@ Example:
 
 ```
 # First, process audio with Whisper and save to jsonl file.
-python3 simulstreaming_whisper.py audio.wav --language en --task transcribe --comp_unaware --vac > output.jsonl
+python3 simulstreaming_whisper.py audio.wav --src-lang en --task transcribe --comp_unaware --vac > output.jsonl
 
 # Then simulate LLM translation:
 python3 simulstreaming_translate.py --src-lang en --tgt-lan de --comp_unaware --input-jsonl output.jsonl > output-llm.jsonl
 ```
+
+The input must be the output of [Whisper](whisper.md) or [Canary](canary.md) with the `--vac` option, because `is_final` is required in every line.
 
 **Simulation modes:**
 
@@ -107,7 +120,7 @@ The fields are:
 
 ```
 {
-  "emission_time": 8.838154792785645,  # simulation time in seconds (see description of JSONL output by Whisper.)
+  "emission_time": 8.838154792785645,  # simulation time in seconds (see description of JSONL output in speech-input-output.md)
   "end": 0.66,  # the end of audio segment that was last processed, in seconds
 
   # This partial output is either INCOMPLETE or COMPLETE. 
@@ -129,9 +142,9 @@ The fields are:
 }
 ```
 
-### Usage: Real-time from mic -> Whisper server -> LLM server
+## Usage: Real-time from mic -> Whisper server -> LLM server
 
-The entry point `simulstreaming_translate_server.py` has the same model options as `simulstreaming_whisper.py`, plus:
+The entry point `simulstreaming_translate_server.py` has the same model options as `simulstreaming_translate.py`, plus:
 - `--host` and `--port` of the TCP connection. 
 
 **End-to-end usage:**
@@ -155,5 +168,3 @@ Use the following separate terminals.
 - next terminal for eye-readable confirmed LLM output: `tail -f llm-out.jsonl | grep '"COMPLETE' | jq .text`
 - if you have less CPU cores than processes in the pipes, it may appear that a server is producing lines of output 
 but it doesn't go through pipes immediately, but a big chunk of lines once in a while. Then, add `stdbuf -oL` before each process. It will make OS not to switch between processes when a big chunk of lines is available to process, but after every line.
-
-
