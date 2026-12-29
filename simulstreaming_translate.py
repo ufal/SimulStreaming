@@ -1,7 +1,5 @@
 import sys
-import os
 import ctranslate2
-import sentencepiece as spm
 import transformers
 import json
 import time
@@ -41,7 +39,6 @@ class LLMTranslator:
         self.generator = ctranslate2.Generator(model_dir, device=device)
         if self.generator.device != "cuda":
             logger.warning(f"The LLM runs on {self.generator.device}, not on CUDA. It may be too slow for real-time use.")
-        self.sp = spm.SentencePieceProcessor(os.path.join(tokenizer_dir,"tokenizer.model"))
         self.tokenizer = transformers.AutoTokenizer.from_pretrained(tokenizer_dir)
         print("...done", file=sys.stderr)
 
@@ -93,15 +90,9 @@ class LLMTranslator:
         for step_result in step_results:
             res.append(step_result)
 
-        # Decode with the HF tokenizer (skip_special_tokens=True), not the raw
-        # sentencepiece model: chat-template tokens such as Gemma's
-        # <end_of_turn> or Tower's <|im_end|> are added on top of the base
-        # sentencepiece vocab and aren't known to self.sp, so self.sp.decode()
-        # either leaks them as literal text or raises OUT_OF_RANGE for ids
-        # beyond the base vocab size. self.tokenizer already carries the
-        # correct special tokens for whatever model_dir/tokenizer_dir was
-        # loaded, so this generalizes across LLMs instead of hardcoding a tag.
-        return self.tokenizer.decode([r.token_id for r in res], skip_special_tokens=True)
+        # Not with the raw sentencepiece model, because it does not know the special tokens of the chat template,
+        # e.g. Gemma's <end_of_turn>, and they would be in the output.
+        return self.tokenizer.decode([r.token_id for r in res], skip_special_tokens=True, clean_up_tokenization_spaces=False)
 
 class ParallelTextBuffer:
     def __init__(self, tokenizer, max_tokens, trimming="segments", init_src="", init_tgt=""):
