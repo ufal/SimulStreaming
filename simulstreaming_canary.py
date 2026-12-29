@@ -67,7 +67,7 @@ def simulcanary_args(parser: argparse.ArgumentParser):
     group = parser.add_argument_group('Prompt and context')
     group.add_argument('--source_lang', type=str, default="en", help='Source language of the input.')
     group.add_argument('--target_lang', type=str, default="en", help='Target language of the output.')
-    group.add_argument('--task', type=str, choices=["asr", "ast", "transcribe", "translate", "s2t_translation"], default="transcribe", help='Task')
+    group.add_argument('--task', type=str, choices=["transcribe", "translate"], default="transcribe", help='Transcribe or translate.')
     group.add_argument('--decoder_context', action='store_true', default=False, 
         help='If set, outputs from the previous hypothesis outside of the current '
              'audio_history are transferred to the <decodercontext> ')
