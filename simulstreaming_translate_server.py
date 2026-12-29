@@ -108,7 +108,7 @@ class TextServerProcessor:
                 break
             try:
                 simulation_update(self.simul, rows, timer, out_handler=send_seq)
-            except BrokenPipeError:
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 logger.info("broken pipe -- connection closed?")
                 return
 
@@ -122,7 +122,8 @@ def set_logging(args,logger):
 
 def main_server():
     import argparse
-    parser = argparse.ArgumentParser()
+    # no abbreviations, otherwise --lan would mean --language-specific-len-threshold
+    parser = argparse.ArgumentParser(allow_abbrev=False)
 
     translate_args(parser)
     simulation_args(parser)

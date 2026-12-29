@@ -45,6 +45,9 @@ hovercraft_translations = {
     "ar": "المركبة الهوائية الخاصة بي مليئة بالثعابين.",
     "ca": "El meu aerodeslizador està ple d’anguiles.",
     "zh": "我的气垫船满是鳗鱼。",
+    # the codes that simulstreaming_translate.py uses
+    "zh-sim": "我的气垫船满是鳗鱼。",
+    "zh-tr": "我的氣墊船滿是鰻魚。",
     "gl": "O meu aerodeslizador está cheo de enguias.",
     "hi": "मेरा होवरक्राफ्ट ईल से भरा हुआ है।",
     "ja": "私のホバークラフトはウナギでいっぱいです。",

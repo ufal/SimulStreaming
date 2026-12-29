@@ -18,8 +18,11 @@ class Connection:
         self.last_line = line
 
     def receive_lines(self):
-        in_line = line_packet.receive_lines(self.conn)
-        return in_line
+        try:
+            in_line = line_packet.receive_lines(self.conn)
+            return in_line
+        except (ConnectionResetError, ConnectionAbortedError):
+            return None
 
     def non_blocking_receive_audio(self):
         try:
