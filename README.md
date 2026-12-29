@@ -47,12 +47,12 @@ Whisper and Canary have the same [simulation modes, output format and server](do
 Each component can be installed and used independently of the others, e.g. on different machines. Install each of them into its own virtual environment, because they may need different versions of the same packages:
 
 ```
-python3 -m venv venv-whisper && venv-whisper/bin/pip install -r requirements_whisper.txt "torch<2.16"
-python3 -m venv venv-canary && venv-canary/bin/pip install -r requirements_canary.txt "torch<2.16"
+python3 -m venv venv-whisper && venv-whisper/bin/pip install -r requirements_whisper.txt
+python3 -m venv venv-canary && venv-canary/bin/pip install -r requirements_canary.txt
 python3 -m venv venv-translate && venv-translate/bin/pip install -r requirements_translate.txt
 ```
 
-PyTorch 2.16 removed `torch.jit.load`, which is needed for the `--vac` option (Silero VAD) and for Canary (NeMo).
+Whisper and Canary need PyTorch older than 2.16. PyTorch 2.16 removed `torch.jit.load`, which is needed for the `--vac` option (Silero VAD) and for Canary (NeMo).
 
 When `--vac` is used for the first time, PyTorch asks whether to trust the `snakers4/silero-vad` repository. Answer `y`. Run it once without redirecting the output to a file, otherwise you do not see the question.
 

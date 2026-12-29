@@ -4,5 +4,8 @@ librosa
 # for using Silero VAD with WhisperStreaming, torchaudio is needed
 torchaudio
 
+# PyTorch 2.16 removed torch.jit.load, which is needed for Silero VAD and NeMo
+torch<2.16
+
 # Canary:
 nemo_toolkit[asr]

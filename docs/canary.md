@@ -5,7 +5,7 @@ Canary transcribes 25 European languages, and translates between them and Englis
 ## Installation
 
 ```bash
-pip install -r requirements_canary.txt "torch<2.16"
+pip install -r requirements_canary.txt
 ```
 **Lighter installation**
 

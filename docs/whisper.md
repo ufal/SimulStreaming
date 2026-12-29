@@ -3,7 +3,7 @@
 ## Installation
 
 ```bash
-pip install -r requirements_whisper.txt "torch<2.16"
+pip install -r requirements_whisper.txt
 ```
 **Lighter installation**
 

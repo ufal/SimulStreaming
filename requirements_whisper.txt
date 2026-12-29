@@ -4,8 +4,8 @@ librosa
 # for using Silero VAD with WhisperStreaming, torchaudio is needed
 torchaudio
 
-# from SimulWhisper
-torch
+# from SimulWhisper. PyTorch 2.16 removed torch.jit.load, which is needed for Silero VAD
+torch<2.16
 
 # from Whisper
 tqdm
