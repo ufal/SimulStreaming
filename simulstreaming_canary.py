@@ -412,6 +412,10 @@ class SimulCanaryOnline(OnlineProcessorInterface):
         speech = self._concat_audio_chunks()
         self.audio_chunks = []
 
+        if speech is None and not self.audio_history:
+            # no audio since init, e.g. finish() after a recording without speech
+            return {}
+
         input_speech = self._preprocess(speech)
 
         flattened_history = flatten_list(self.output_history)
