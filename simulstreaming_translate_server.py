@@ -122,7 +122,8 @@ def set_logging(args,logger):
 
 def main_server():
     import argparse
-    parser = argparse.ArgumentParser()
+    # no abbreviations, otherwise --lan would mean --language-specific-len-threshold
+    parser = argparse.ArgumentParser(allow_abbrev=False)
 
     translate_args(parser)
     simulation_args(parser)

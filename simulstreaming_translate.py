@@ -540,7 +540,8 @@ def simulation_update(simul, rows, timer, out_handler=handle_outputs):
 
 def main_simulation_from_file():
     import argparse
-    parser = argparse.ArgumentParser()
+    # no abbreviations, otherwise --lan would mean --language-specific-len-threshold
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     translate_args(parser)
     simulation_args(parser)
 
