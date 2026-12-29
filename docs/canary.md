@@ -50,7 +50,8 @@ Canary arguments:
   --tgt-lang LANG       Target language. Same as source for transcription. Aliases: --tgt-lan, --tgt-language, --target-lang, --target-lan, --target-language.
                         Canary is trained to translate from and to English. Other pairs are zero-shot, with a warning.
   --task {transcribe,translate}
-                        Transcribe or translate.
+                        Transcribe or translate. By default, it is translate if the source and target languages differ, otherwise transcribe.
+                        canary-1b-v2 follows only the languages, not the task. There is a warning if they do not match.
 
 Audio buffer:
   --audio_max_len AUDIO_MAX_LEN

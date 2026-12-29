@@ -73,7 +73,9 @@ def simulcanary_args(parser: argparse.ArgumentParser):
     group = parser.add_argument_group('Prompt and context')
     add_src_lang(group, dest="source_lang", default="en", choices=CANARY_LANGS, help='Source language of the input.')
     add_tgt_lang(group, dest="target_lang", default="en", choices=CANARY_LANGS, help='Target language of the output.')
-    group.add_argument('--task', type=str, choices=["transcribe", "translate"], default="transcribe", help='Transcribe or translate.')
+    group.add_argument('--task', type=str, choices=["transcribe", "translate"], default=None, 
+        help='Transcribe or translate. By default, it is translate if the source and target languages differ, otherwise transcribe. '
+             'canary-1b-v2 follows only the languages, not the task.')
     group.add_argument('--decoder_context', action='store_true', default=False, 
         help='If set, outputs from the previous hypothesis outside of the current '
              'audio_history are transferred to the <decodercontext> ')
@@ -83,6 +85,12 @@ def simul_asr_factory(args):
     if args.source_lang != args.target_lang and "en" not in (args.source_lang, args.target_lang):
         logger.warning(f"Canary is not trained to translate from {args.source_lang} to {args.target_lang}, only from and to English. "
                        "This is zero-shot translation, the quality may be low.")
+    lang_task = "transcribe" if args.source_lang == args.target_lang else "translate"
+    if args.task is None:
+        args.task = lang_task
+    elif args.task != lang_task:
+        logger.warning(f"--task {args.task} does not match the languages, {args.source_lang} to {args.target_lang}. "
+                       f"canary-1b-v2 follows the languages, so it will {lang_task}.")
     decoder = args.decoder
 
     if args.beams > 1:
