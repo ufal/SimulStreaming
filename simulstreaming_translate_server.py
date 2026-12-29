@@ -108,7 +108,7 @@ class TextServerProcessor:
                 break
             try:
                 simulation_update(self.simul, rows, timer, out_handler=send_seq)
-            except BrokenPipeError:
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 logger.info("broken pipe -- connection closed?")
                 return
 
