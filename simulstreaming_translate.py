@@ -5,7 +5,10 @@ import sentencepiece as spm
 import transformers
 import json
 import time
+import logging
 #import select
+
+logger = logging.getLogger(__name__)
 
 def generate_words(sp, step_results):
     tokens_buffer = []
@@ -31,11 +34,13 @@ from simulstreaming.utils.lang_args import add_src_lang, add_tgt_lang
 
 class LLMTranslator:
 
-    def __init__(self, system_prompt='Please translate.', max_context_length=4096, len_ratio=None, model_dir="ct2_EuroLLM-9B-Instruct/", tokenizer_dir="EuroLLM-9B-Instruct/"):
+    def __init__(self, system_prompt='Please translate.', max_context_length=4096, len_ratio=None, model_dir="ct2_EuroLLM-9B-Instruct/", tokenizer_dir="EuroLLM-9B-Instruct/", device="auto"):
         self.system_prompt = system_prompt
 
         print("Loading the model...", file=sys.stderr)
-        self.generator = ctranslate2.Generator(model_dir, device="cuda")
+        self.generator = ctranslate2.Generator(model_dir, device=device)
+        if self.generator.device != "cuda":
+            logger.warning(f"The LLM runs on {self.generator.device}, not on CUDA. It may be too slow for real-time use.")
         self.sp = spm.SentencePieceProcessor(os.path.join(tokenizer_dir,"tokenizer.model"))
         self.tokenizer = transformers.AutoTokenizer.from_pretrained(tokenizer_dir)
         print("...done", file=sys.stderr)
@@ -415,6 +420,7 @@ def translate_args(parser):
 
     parser.add_argument("--model-dir", type=str, default="ct2_EuroLLM-9B-Instruct/", help="ct2 model directory. If not set, the default ct2_EuroLLM-9B-Instruct/ is used.")
     parser.add_argument("--tokenizer-dir", type=str, default="EuroLLM-9B-Instruct/", help="tokenizer directory. If not set, the default EuroLLM-9B-Instruct/ is used.")
+    parser.add_argument("--device", type=str, default="auto", choices=["auto", "cuda", "cpu"], help="Device to run the model on. 'auto' uses CUDA if available, otherwise CPU.")
 
 
     parser.add_argument("-l", "--log-level", dest="log_level", 
@@ -476,7 +482,7 @@ def simul_translator_factory(args):
         len_threshold = args.len_threshold
 
     llmtrans = LLMTranslator(system_prompt=sys_prompt, max_context_length=args.max_context_length, len_ratio=len_threshold,
-                             model_dir=args.model_dir, tokenizer_dir=args.tokenizer_dir)
+                             model_dir=args.model_dir, tokenizer_dir=args.tokenizer_dir, device=args.device)
     lan = args.tgt_lan if not args.tgt_lan.startswith("zh") else "zh"
     simul = SimulLLM(llmtrans,language=lan, min_len=args.min_len, chunk=args.min_chunk_size,
                     init_src=init_src, init_tgt=init_tgt, trimming=args.buffer_trimming
@@ -547,6 +553,8 @@ def main_simulation_from_file():
 
 
     args = parser.parse_args()
+    logging.basicConfig(format='%(levelname)s\t%(message)s')
+    logger.setLevel(args.log_level)
 
     if not args.comp_unaware and args.input_jsonl is None:
         print(f"ERROR: Reading stdin in computationally aware simulation does not work. Loading the model breaks timing. Use --input-jsonl instead.", file=sys.stderr)

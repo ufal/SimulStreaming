@@ -41,8 +41,8 @@ usage: simulstreaming_translate.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--min
                                    [--init_prompt_tgt INIT_PROMPT_TGT] [--len-threshold LEN_THRESHOLD]
                                    [--language-specific-len-threshold] [--max-context-length MAX_CONTEXT_LENGTH]
                                    [--buffer_trimming {segments,sentences}] [--model-dir MODEL_DIR]
-                                   [--tokenizer-dir TOKENIZER_DIR] [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}]
-                                   [--input-jsonl INPUT_JSONL] [--comp_unaware]
+                                   [--tokenizer-dir TOKENIZER_DIR] [--device {auto,cuda,cpu}]
+                                   [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [--input-jsonl INPUT_JSONL] [--comp_unaware]
 
 options:
   -h, --help            show this help message and exit
@@ -77,6 +77,8 @@ options:
                         ct2 model directory. If not set, the default ct2_EuroLLM-9B-Instruct/ is used.
   --tokenizer-dir TOKENIZER_DIR
                         tokenizer directory. If not set, the default EuroLLM-9B-Instruct/ is used.
+  --device {auto,cuda,cpu}
+                        Device to run the model on. 'auto' uses CUDA if available, otherwise CPU.
   -l {DEBUG,INFO,WARNING,ERROR,CRITICAL}, --log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}
                         Set the log level
   --input-jsonl INPUT_JSONL
