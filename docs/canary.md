@@ -94,14 +94,20 @@ The simulation modes and the output format are described in [speech-input-output
 
 The main parameters that control the trade-off between quality and latency are `--min-chunk-size` and `--frame_threshold`. Larger values usually mean higher quality and higher latency. One frame is 0.08 seconds.
 
-TODO: add the values used in [IWSLT 2026](https://aclanthology.org/2026.iwslt-1.22/), for low and high latency:
+These are the top-scoring settings from a grid search on the IWSLT 2026 development sets, for low (LongYAAL below 2 seconds) and high latency (below 4 seconds), in computationally unaware simulation:
 
 | Direction | Latency | `--min-chunk-size` | `--frame_threshold` |
 |---|---|---|---|
-| cs→en | low | TODO | TODO |
-| cs→en | high | TODO | TODO |
-| en→de, en→it | low | TODO | TODO |
-| en→de, en→it | high | TODO | TODO |
+| cs→en | low | 1.5 | 8 |
+| cs→en | high | 2.5 | 16 |
+| en→de | low | 1.5 | 4 |
+| en→de | high | 1.5 | 16 |
+| en→it | low | 1.0 | 8 |
+| en→it | high | 1.5 | 12 |
+
+The values are from Table 3 of Aziz Sharipov's bachelor thesis (Charles University, 2026). They are for runs without VAD, so do not use `--vac` with them. The audio buffer was 30 seconds, which is the default `--audio_max_len`.
+
+The [IWSLT 2026 paper](https://aclanthology.org/2026.iwslt-1.22/) reports results with VAD (`--vac`), which had 0.5 to 2.5 lower chrF. It lists the settings only for cs→en (Table 2). The ones with the highest BLEU are `--min-chunk-size 0.5 --frame_threshold 12` for low latency, and `--min-chunk-size 2.5 --frame_threshold 20` for high latency.
 
 ## Usage: Server -- real-time from mic 
 
