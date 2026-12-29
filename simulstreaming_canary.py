@@ -23,6 +23,8 @@ from simulstreaming.whisper.whisper_streaming.base import OnlineProcessorInterfa
 
 import logging
 
+from simulstreaming.utils.lang_args import add_src_lang, add_tgt_lang
+
 BOW_PREFIX = "\u2581"
 CANARY_PRETRAINED_NAME = "nvidia/canary-1b-v2"
 
@@ -41,6 +43,10 @@ class StreamingConfig:
     frame_threshold: int
     max_context_len: int
     xatt_layer: int = -2 # Layer to take cross attentions from
+
+# languages supported by canary-1b-v2
+CANARY_LANGS = ["bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it", 
+                "lt", "lv", "mt", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "uk"]
 
 def simulcanary_args(parser: argparse.ArgumentParser):
     group = parser.add_argument_group('Canary-v2 arguments')
@@ -65,8 +71,8 @@ def simulcanary_args(parser: argparse.ArgumentParser):
              'from the AlignAtt output before emission.')
 
     group = parser.add_argument_group('Prompt and context')
-    group.add_argument('--source_lang', type=str, default="en", help='Source language of the input.')
-    group.add_argument('--target_lang', type=str, default="en", help='Target language of the output.')
+    add_src_lang(group, dest="source_lang", default="en", choices=CANARY_LANGS, help='Source language of the input.')
+    add_tgt_lang(group, dest="target_lang", default="en", choices=CANARY_LANGS, help='Target language of the output.')
     group.add_argument('--task', type=str, choices=["transcribe", "translate"], default="transcribe", help='Transcribe or translate.')
     group.add_argument('--decoder_context', action='store_true', default=False, 
         help='If set, outputs from the previous hypothesis outside of the current '
@@ -74,6 +80,9 @@ def simulcanary_args(parser: argparse.ArgumentParser):
 
 def simul_asr_factory(args):
     logger.setLevel(args.log_level)
+    if args.source_lang != args.target_lang and "en" not in (args.source_lang, args.target_lang):
+        logger.warning(f"Canary is not trained to translate from {args.source_lang} to {args.target_lang}, only from and to English. "
+                       "This is zero-shot translation, the quality may be low.")
     decoder = args.decoder
 
     if args.beams > 1:

@@ -27,6 +27,7 @@ def generate_words(sp, step_results):
             yield word
 
 from simulstreaming.translate.sentence_segmenter import SentenceSegmenter
+from simulstreaming.utils.lang_args import add_src_lang, add_tgt_lang
 
 class LLMTranslator:
 
@@ -381,7 +382,8 @@ lan_thresholds = {
 
 from simulstreaming.translate.hovercraft import *
 
-lan_choices = sorted(set(list(lan_to_name.keys())+list(hovercraft_translations.keys())))
+# only languages with a name for the system prompt. Chinese is zh-sim or zh-tr, not zh
+lan_choices = sorted(lan_to_name.keys())
 
 def translate_args(parser):
     parser.add_argument('--min-chunk-size', type=int, default=1, 
@@ -390,13 +392,8 @@ def translate_args(parser):
                         help='Minimum number of space-delimited words at the beginning.')
     #parser.add_argument('--start_at', type=int, default=0, help='Skip first N words.')
 
-    parser.add_argument('--src-lan', '--src-language', type=str, default="en", 
-                        help="Source language code.",
-                        choices=lan_choices)
-
-    parser.add_argument('--tgt-lan', '--tgt-language', type=str, default="de", 
-                        help="Target language code.",
-                        choices=lan_choices)
+    add_src_lang(parser, dest="src_lan", default="en", help="Source language code.", choices=lan_choices)
+    add_tgt_lang(parser, dest="tgt_lan", default="de", help="Target language code.", choices=lan_choices)
 
     parser.add_argument('--sys_prompt', type=str, default=None, 
                         help='System prompt. If None, default one is used, depending on the language.')

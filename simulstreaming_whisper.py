@@ -1,5 +1,6 @@
 from simulstreaming.whisper.whisper_streaming.base import OnlineProcessorInterface, ASRBase
 import argparse
+from simulstreaming.utils.lang_args import add_src_lang
 
 import sys
 import logging
@@ -12,8 +13,8 @@ logger = logging.getLogger(__name__)
 
 def simulwhisper_args(parser):
     group = parser.add_argument_group('Whisper arguments')
-    group.add_argument('--lan', '--language', type=str, default="en", 
-                        help="Source language code, e.g. en, de, cs, or auto for automatic language detection from speech.")
+    add_src_lang(group, dest="lan", extra_names=["--lan", "--language"], default="en", 
+                 help="Source language code, e.g. en, de, cs, or auto for automatic language detection from speech.")
     group.add_argument('--task', type=str, default='transcribe', 
                         choices=["transcribe","translate"],
                         help="Transcribe or translate.")

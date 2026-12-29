@@ -19,7 +19,7 @@ For slightly lighter installation, remove `torchaudio`. Then you can not use the
 
 ```
 $ python3 simulstreaming_canary.py -h
-usage: simulstreaming_canary.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--source_lang LAN] [--target_lang LAN] [--vac] [--vac-chunk-size VAC_CHUNK_SIZE]
+usage: simulstreaming_canary.py [-h] [--min-chunk-size MIN_CHUNK_SIZE] [--src-lang LANG] [--tgt-lang LANG] [--task {transcribe,translate}] [--vac] [--vac-chunk-size VAC_CHUNK_SIZE]
                                  [-l {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [--logdir LOGDIR] [--out-txt] [--model_path MODEL_PATH] [--beams BEAMS] [--decoder DECODER]
                                  [--audio_max_len AUDIO_MAX_LEN] [--audio_min_len AUDIO_MIN_LEN] [--frame_threshold FRAME_THRESHOLD]
                                  [--start_at START_AT] [--comp_unaware]
@@ -46,10 +46,11 @@ Canary arguments:
   --beams BEAMS, -b BEAMS
                         Number of beams for beam search decoding. If 1, GreedyDecoder is used.
   --decoder DECODER     Override automatic selection of beam or greedy decoder. If beams > 1 and greedy: invalid.
-  --source_lang LAN
-                        Source language.
-  --target_lang LAN
-                        Target language. Same as source for transcription.
+  --src-lang LANG       Source language. Aliases: --src-lan, --src-language, --source-lang, --source-lan, --source-language.
+  --tgt-lang LANG       Target language. Same as source for transcription. Aliases: --tgt-lan, --tgt-language, --target-lang, --target-lan, --target-language.
+                        Canary is trained to translate from and to English. Other pairs are zero-shot, with a warning.
+  --task {transcribe,translate}
+                        Transcribe or translate.
 
 Audio buffer:
   --audio_max_len AUDIO_MAX_LEN
@@ -80,7 +81,7 @@ Arguments for simulation from file:
 **Example:**
 
 ```
-python3 simulstreaming_canary.py audio.wav --source_lang en --target_lang en --comp_unaware --vac
+python3 simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_unaware --vac
 ```
 
 **Simulation modes:**
