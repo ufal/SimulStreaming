@@ -90,6 +90,19 @@ python3 simulstreaming_canary.py audio.wav --src-lang en --tgt-lang en --comp_un
 
 The simulation modes and the output format are described in [speech-input-output.md](speech-input-output.md).
 
+## Usage: Optimal parameters
+
+The main parameters that control the trade-off between quality and latency are `--min-chunk-size` and `--frame_threshold`. Larger values usually mean higher quality and higher latency. One frame is 0.08 seconds.
+
+TODO: add the values used in [IWSLT 2026](https://aclanthology.org/2026.iwslt-1.22/), for low and high latency:
+
+| Direction | Latency | `--min-chunk-size` | `--frame_threshold` |
+|---|---|---|---|
+| cs→en | low | TODO | TODO |
+| cs→en | high | TODO | TODO |
+| en→de, en→it | low | TODO | TODO |
+| en→de, en→it | high | TODO | TODO |
+
 ## Usage: Server -- real-time from mic 
 
 The entry point `simulstreaming_canary_server.py` has the same model options as `simulstreaming_canary.py`, plus:
