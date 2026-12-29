@@ -79,7 +79,7 @@ def set_logging(args,logger):
 
 def simulation_args(parser):
     simulation_group = parser.add_argument_group("Arguments for simulation from file")
-    simulation_group.add_argument('audio_path', type=str, help="Filename of 16kHz mono channel wav, on which live streaming is simulated.")
+    simulation_group.add_argument('audio_path', type=str, help="Audio file (e.g. wav, mp3, flac), on which live streaming is simulated.")
     simulation_group.add_argument('--start_at', type=float, default=0.0, help='Start processing audio at this time.')
     # TODO: offline mode is not implemented in SimulStreaming yet
 #    simulation_group.add_argument('--offline', action="store_true", default=False, help='Offline mode.')

@@ -58,7 +58,7 @@ Whisper and Canary need PyTorch older than 2.16. PyTorch 2.16 removed `torch.jit
 
 When `--vac` is used for the first time, PyTorch asks whether to trust the `snakers4/silero-vad` repository. Answer `y`. Run it once without redirecting the output to a file, otherwise you do not see the question.
 
-Examples, with a 16kHz mono wav file:
+Examples, with an audio file (wav, mp3, flac or ogg):
 
 ```
 # Whisper: transcribe English

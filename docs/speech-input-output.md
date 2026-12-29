@@ -104,6 +104,8 @@ End of voice or word-level segments are not indicated in this format.
 
 ## Server
 
+The server receives raw audio over TCP: 16 kHz, mono, signed 16-bit little-endian (S16_LE), without any header. Unlike in the simulation from file, the audio is not converted, so the client must send it in this format.
+
 Only computationally aware simulation is available with server. The option `--out-txt` produces only 2 timestamps columns, the beginning and end timestamps in the input audio. Emission time is not available.
 
 **Linux** client example:
@@ -112,8 +114,16 @@ Only computationally aware simulation is available with server. The option `--ou
 arecord -f S16_LE -c1 -r 16000 -t raw -D default | nc localhost 43001
 ```
 
-- `arecord` sends realtime audio from a sound device (e.g. mic), in raw audio format -- 16000 sampling rate, mono channel, S16_LE -- signed 16-bit integer low endian. (Or other operating systems, use another alternative)
+- `arecord` sends realtime audio from a sound device (e.g. mic) in this format. On other operating systems, use another alternative.
 
 - nc is netcat with server's host and port
 
-**Windows/Mac**: `ffmpeg` may substitute `arecord`. Or use the solutions proposed in Whisper-Streaming pull requests [#111](https://github.com/ufal/whisper_streaming/pull/111) and [#123](https://github.com/ufal/whisper_streaming/pull/123).
+**Audio file** in any format, sent to the server in real time:
+
+```
+ffmpeg -loglevel error -re -i audio.mp3 -af apad=pad_dur=2 -f s16le -ar 16000 -ac 1 - | nc localhost 43001
+```
+
+- `-af apad=pad_dur=2` adds 2 seconds of silence. Without it, the server may not output the last words.
+
+**Windows/Mac**: `ffmpeg` may substitute `arecord`.

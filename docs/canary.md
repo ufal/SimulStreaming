@@ -77,7 +77,7 @@ Prompt and context:
                         <decodercontext>
 
 Arguments for simulation from file:
-  audio_path            Filename of 16kHz mono channel wav, on which live streaming is simulated.
+  audio_path            Audio file (e.g. wav, mp3, flac), on which live streaming is simulated.
   --start_at START_AT   Start processing audio at this time.
   --comp_unaware        Computationally unaware simulation.
 ```
