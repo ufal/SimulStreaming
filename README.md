@@ -12,12 +12,12 @@ SimulStreaming is a tool for simultaneous (aka streaming) processing of speech-t
 - 💻 Feasible hardware: Optimized for 1–2 GPUs (Whisper large-v3 1.5B + EuroLLM 9B), but possible with smaller distilled models.
 - 🚀🔬 For production and research: designed to process **authentic long-form speech**. 
 - 🏆 State of the art: 
-  - IWSLT 2026: [A Pocket Offline Model for Simultaneous Speech Translation as CUNI Submission to IWSLT 2026](https://aclanthology.org/2026.iwslt-1.22/) (Sharipov Ortega & Macháček, 2026). Canary with only 1B parameters has high translation quality, outperforming similarly sized baselines in both low- and high-latency regimes.
+  - IWSLT 2026: Canary with only 1B parameters has high translation quality, outperforming similarly sized baselines in both low- and high-latency regimes.
   - IWSLT 2025: the best-performing system in the Simultaneous Speech Translation Shared Task, with Whisper and EuroLLM.
 
 SimulStreaming supports:
-- **direct speech-to-text** using Whisper, for transcription in 99 languages and translation from them into English, or Canary, for transcription in 25 European languages and translation between them and English.
-- **cascade** of Whisper or Canary speech-to-text + EuroLLM text-to-text translation, for 35 target languages.
+- **direct speech-to-text** using Whisper or Canary, with or without Silero voice activity detection.
+- **cascade** of Whisper or Canary speech-to-text + VAD + LLM text-to-text translation.
 
 This diagram shows 4 example language directions that were used in IWSLT 2025. In fact, there are many more:
 
@@ -36,9 +36,9 @@ More info:
 
 ## How to use SimulStreaming
 
-SimulStreaming has three components:
+SimulStreaming has three core components:
 
-| Component | What it does | Entry point | Documentation |
+| Core | What it does | Entry point | Documentation |
 |---|---|---|---|
 | **Whisper** | speech-to-text: transcription in 99 languages, translation into English | `simulstreaming_whisper.py` | [docs/whisper.md](docs/whisper.md) |
 | **Canary** | speech-to-text: transcription in 25 European languages, translation from and to English | `simulstreaming_canary.py` | [docs/canary.md](docs/canary.md) |

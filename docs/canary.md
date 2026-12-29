@@ -103,9 +103,11 @@ The usage from microphone and the server output are described in [speech-input-o
 
 ## Usage: Docker simulstream
 
-As a part of IWSLT campaign, a [simulstream](https://github.com/hlt-mt/simulstream) processor was also implemented and packaged into an [image](https://hub.docker.com/r/azizortega/canary-alignatt). 
+As a part of IWSLT 2026, a [simulstream](https://github.com/hlt-mt/simulstream) processor was also implemented and packaged into an [image](https://hub.docker.com/r/azizortega/canary-alignatt). 
 
 ### Run the server
+
+**Install**: first consult the [simulstream](https://github.com/hlt-mt/simulstream) documentation and install all the required dependencies.
 
 Parameters are set via environment variables at runtime.
 
@@ -127,5 +129,3 @@ simulstream_inference \
   --src-lang <src> --tgt-lang <tgt> \
   --metrics-log-file output.jsonl
 ```
-
-**NOTE**: first consult the simulstream documentation to install all the required dependencies.

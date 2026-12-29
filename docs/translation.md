@@ -2,7 +2,7 @@
 
 ## Installation
 
-First, install SW dependencies:
+First, install software dependencies:
 
 ```
 pip install -r requirements_translate.txt
@@ -144,14 +144,14 @@ The fields are:
 }
 ```
 
-## Usage: Real-time from mic -> Whisper server -> LLM server
+## Usage: Real-time from mic -> speech-to-text server -> LLM server
 
 The entry point `simulstreaming_translate_server.py` has the same model options as `simulstreaming_translate.py`, plus:
 - `--host` and `--port` of the TCP connection. 
 
 **End-to-end usage:**
 
-- start Whisper TCP server
+- start Whisper or Canary TCP server
 - start Translate TCP server
 - on Linux, use `nc` (netcat) as a client
 - (recall usage of `arecord` on Linux for mic audio input)
@@ -163,7 +163,7 @@ arecord -f S16_LE -c1 -r 16000 -t raw -D default | nc localhost ${WHISPER_PORT} 
 **A tip for debugging**:
 
 Use the following separate terminals.
-- two separate terminals for both TCP servers, Whisper and LLM
+- two separate terminals for both TCP servers, Whisper/Canary and LLM
 - next terminal: `arecord ... | nc localhost ${WHISPER_PORT} | tee whisper-out.jsonl` 
 - next terminal: `tail -f whisper-out.jsonl | nc localhost ${TRANSLATE_PORT} | tee llm-out.jsonl`
 - next terminal for eye-reading whisper output: `tail -f whisper-out.jsonl | jq .text`
