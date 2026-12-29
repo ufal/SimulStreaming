@@ -2,10 +2,24 @@
 
 ## Installation
 
-First, install software dependencies:
+First, install software dependencies.
+
+**When using GPU:**
 
 ```
 pip install -r requirements_translate.txt
+```
+
+If the LLM on GPU ends with an error that `libcublas.so.12` is not found, set the path to it. It is installed by the command above:
+
+```
+export LD_LIBRARY_PATH=$(python3 -c "import nvidia.cublas; print(list(nvidia.cublas.__path__)[0] + '/lib')"):$LD_LIBRARY_PATH
+```
+
+**CPU-only installation:**
+
+```
+pip install ctranslate2 transformers sentencepiece jinja2
 ```
 
 Then, download an LLM model from Huggingface and convert it to CTranslate2.
