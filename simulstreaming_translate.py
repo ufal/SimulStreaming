@@ -1,7 +1,5 @@
 import sys
-import os
 import ctranslate2
-import sentencepiece as spm
 import transformers
 import json
 import time
@@ -34,14 +32,13 @@ from simulstreaming.utils.lang_args import add_src_lang, add_tgt_lang
 
 class LLMTranslator:
 
-    def __init__(self, system_prompt='Please translate.', max_context_length=4096, len_ratio=None, model_dir="ct2_EuroLLM-9B-Instruct/", tokenizer_dir="EuroLLM-9B-Instruct/", device="auto"):
+    def __init__(self, system_prompt='Please translate.', max_context_length=4096, len_ratio=None, model_dir="ct2_EuroLLM-9B-Instruct/", tokenizer_dir="EuroLLM-9B-Instruct/", device="auto", sys_prompt_in_user=False):
         self.system_prompt = system_prompt
 
         print("Loading the model...", file=sys.stderr)
         self.generator = ctranslate2.Generator(model_dir, device=device)
         if self.generator.device != "cuda":
             logger.warning(f"The LLM runs on {self.generator.device}, not on CUDA. It may be too slow for real-time use.")
-        self.sp = spm.SentencePieceProcessor(os.path.join(tokenizer_dir,"tokenizer.model"))
         self.tokenizer = transformers.AutoTokenizer.from_pretrained(tokenizer_dir)
         print("...done", file=sys.stderr)
 
@@ -52,16 +49,14 @@ class LLMTranslator:
 
         # my regex sentence segmenter
         self.segmenter = SentenceSegmenter()
-
-    def start_dialog(self):
-        return [{'role':'system', 'content': self.system_prompt }]
+        self.sys_prompt_in_user = sys_prompt_in_user
 
     def build_prompt(self, dialog):
         # Build prompt with system + user + generation prompt (assistant turn marker),
-        base_toks = self.tokenizer.apply_chat_template(dialog[:2], tokenize=True, add_generation_prompt=True)["input_ids"]
-        if len(dialog) == 3:  # if there is assistant message
+        base_toks = self.tokenizer.apply_chat_template(dialog[:1 if self.sys_prompt_in_user else 2], tokenize=True, add_generation_prompt=True)["input_ids"]
+        if len(dialog) == (2 if self.sys_prompt_in_user else 3):  # if there is assistant message
             # then append the forced assistant content tokens.
-            forced_toks = self.tokenizer.encode(dialog[2]['content'], add_special_tokens=False)
+            forced_toks = self.tokenizer.encode(dialog[-1]['content'], add_special_tokens=False)
             toks = base_toks + forced_toks
         else:
             toks = base_toks
@@ -72,8 +67,11 @@ class LLMTranslator:
 
     def translate(self, src, tgt_forced=""):
 
-        dialog = self.start_dialog()
-        dialog += [{'role':'user','content': src}]
+        if not self.sys_prompt_in_user:
+            dialog = [{'role':'system', 'content': self.system_prompt },
+                {'role':'user','content': src}]
+        else:
+            dialog = [{'role':'user', 'content': self.system_prompt + "\n\n" + src}]
         if tgt_forced != "":
             dialog += [{'role':'assistant','content': tgt_forced}]
 
@@ -92,7 +90,9 @@ class LLMTranslator:
         for step_result in step_results:
             res.append(step_result)
 
-        return self.sp.decode([r.token_id for r in res])
+        # Not with the raw sentencepiece model, because it does not know the special tokens of the chat template,
+        # e.g. Gemma's <end_of_turn>, and they would be in the output.
+        return self.tokenizer.decode([r.token_id for r in res], skip_special_tokens=True, clean_up_tokenization_spaces=False)
 
 class ParallelTextBuffer:
     def __init__(self, tokenizer, max_tokens, trimming="segments", init_src="", init_tgt=""):
@@ -352,7 +352,11 @@ lan_to_name = {
     "no": "Norwegian",
     "ru": "Russian",
     "tr": "Turkish",
-    "uk": "Ukrainian"
+    "uk": "Ukrainian",
+
+
+    # other languages:
+    "he": "Hebrew",
 }
 
 SrcLang = "English"  # TODO: default parameters.
@@ -369,7 +373,8 @@ default_inits_tgt = {
     'zh-tr': "請繼續，您可以開始您的簡報，我們已經準備好了。",
     'zh-sim': "请吧，你可以开始发言了，我们已经准备好了。",
     'cs': "Prosím, můžete začít s prezentací, jsme připraveni.",
-    "hu": "Kérlek, kezdheted a prezentációdat, készen állunk."
+    "hu": "Kérlek, kezdheted a prezentációdat, készen állunk.",
+    "he": "בבקשה, אתם יכולים להתחיל עם המצגת שלכם, אנחנו מוכנים.",
 }
 
 # how many times is target text longer than English
@@ -404,6 +409,9 @@ def translate_args(parser):
 
     parser.add_argument('--sys_prompt', type=str, default=None, 
                         help='System prompt. If None, default one is used, depending on the language.')
+    parser.add_argument('--sys-in-user', default=False, action="store_true", 
+                        help='Place the system prompt in the user message, e.g. for gemma models.')
+    
 
     parser.add_argument('--init_prompt_src', type=str, default=None, help='Init translation with source text. It should be a complete sentence in the source language. ' 
                         'It can be context specific for the given input. Default is ')
@@ -484,7 +492,7 @@ def simul_translator_factory(args):
         len_threshold = args.len_threshold
 
     llmtrans = LLMTranslator(system_prompt=sys_prompt, max_context_length=args.max_context_length, len_ratio=len_threshold,
-                             model_dir=args.model_dir, tokenizer_dir=args.tokenizer_dir, device=args.device)
+                             model_dir=args.model_dir, tokenizer_dir=args.tokenizer_dir, device=args.device, sys_prompt_in_user=args.sys_in_user)
     lan = args.tgt_lan if not args.tgt_lan.startswith("zh") else "zh"
     simul = SimulLLM(llmtrans,language=lan, min_len=args.min_len, chunk=args.min_chunk_size,
                     init_src=init_src, init_tgt=init_tgt, trimming=args.buffer_trimming
